@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <OutputType>WinExe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <ApplicationIcon>assets\launcher.ico</ApplicationIcon>
+    <DefaultItemExcludes>$(DefaultItemExcludes);data/**;.qa/**</DefaultItemExcludes>
+  </PropertyGroup>
+  <ItemGroup>
+    <Content Update="wwwroot\**\*" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="StartMagpie.ps1" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

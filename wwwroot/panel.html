@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="description" content="在本机查看和管理 Windows 程序的启动状态。">
+  <meta name="panel-token" content="__PANEL_TOKEN__">
+  <title>启动台 · Windows 服务面板</title>
+  <link rel="icon" href="/favicon.svg">
+  <link rel="stylesheet" href="/panel.css">
+  <script src="/panel.js" defer></script>
+</head>
+<body>
+  <a class="skip button button-md" href="#main">跳转到服务列表</a>
+  <header class="topbar">
+    <div class="topbar-content">
+      <a href="/" class="brand" aria-label="启动台首页">
+        <img src="/favicon.svg" alt="" width="36" height="36">
+        <span class="title-3">启动台</span>
+      </a>
+      <span id="connection" class="connection caption-3" role="status"><span class="dot"></span><span>正在连接</span></span>
+    </div>
+  </header>
+
+  <main id="main" class="layout">
+    <header class="page-header">
+      <h1 class="heading-3">服务启动状态</h1>
+      <div class="header-actions">
+        <button id="start-all" class="button button-md primary" type="button" title="启动所有已停止的服务" disabled>一键启动</button>
+        <button id="add" class="button button-md outline" type="button" disabled><span class="plus" aria-hidden="true">+</span> 添加服务</button>
+      </div>
+    </header>
+
+    <section class="overview" aria-labelledby="overview-title">
+      <div class="overview-left">
+        <h2 id="overview-title" class="title-4">状态总览</h2>
+        <div class="metric-main"><span id="running" class="heading-1">—</span><span class="caption-1">运行中</span></div>
+      </div>
+      <dl class="metrics">
+        <div><dt class="caption-3">已添加</dt><dd id="total" class="heading-4">—</dd></div>
+        <div><dt class="caption-3"><span class="dot stopped"></span>已停止</dt><dd id="stopped" class="heading-4">—</dd></div>
+        <div><dt class="caption-3"><span class="dot starting"></span>启停中</dt><dd id="changing" class="heading-4">—</dd></div>
+        <div><dt class="caption-3"><span class="dot unknown"></span>需检查</dt><dd id="check" class="heading-4">—</dd></div>
+      </dl>
+    </section>
+
+    <section aria-labelledby="services-title">
+      <header class="list-header">
+        <h2 id="services-title" class="heading-5">服务列表</h2>
+        <div class="refresh">
+          <span id="checked-at" class="caption-2">等待首次检查</span>
+          <button id="reload" class="button icon-button" type="button" aria-label="刷新状态" title="刷新状态">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 9a8 8 0 0 0-14-3L3 9m0-5v5h5m-4 6a8 8 0 0 0 14 3l3-3m0 5v-5h-5"/></svg>
+          </button>
+        </div>
+      </header>
+      <p id="feedback" class="feedback body-6" role="status" hidden></p>
+      <div id="cards" class="cards" aria-busy="true">
+        <div class="skeleton" aria-hidden="true"></div><div class="skeleton" aria-hidden="true"></div>
+        <div class="skeleton" aria-hidden="true"></div><div class="skeleton" aria-hidden="true"></div>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="entry-dialog" aria-labelledby="entry-title">
+    <form id="entry-form">
+      <div class="dialog-head">
+        <h2 id="entry-title" class="heading-5">添加服务</h2>
+        <button class="button icon-button close" type="button" data-close="entry-dialog" aria-label="关闭">×</button>
+      </div>
+      <div class="fields">
+        <label class="title-4">名称<input name="name" class="body-6" maxlength="80" autocomplete="off" required autofocus></label>
+        <label class="title-4">启动路径<input name="path" class="body-6" maxlength="1024" autocomplete="off" required placeholder="例如 D:\Apps\Tool.exe" aria-describedby="path-hint"></label>
+        <p id="path-hint" class="caption-5">粘贴本机 .exe 或 .lnk 的完整路径。</p>
+        <details>
+          <summary class="title-4">启动与监测选项</summary>
+          <div class="extra-fields">
+            <label class="title-4">启动参数<input name="arguments" class="body-6" maxlength="4096" autocomplete="off"></label>
+            <label class="title-4">工作目录<input name="workingDirectory" class="body-6" maxlength="1024" autocomplete="off"></label>
+            <label class="title-4">监测路径<input name="monitorPath" class="body-6" maxlength="1024" autocomplete="off" aria-describedby="monitor-hint"></label>
+            <p id="monitor-hint" class="caption-5">快捷方式经过启动器时，填写实际运行的 .exe 路径。</p>
+          </div>
+        </details>
+      </div>
+      <p id="form-error" class="feedback body-6" role="alert" hidden></p>
+      <div class="dialog-actions">
+        <button id="remove" class="button button-sm text-danger" type="button" hidden>移除条目</button>
+        <span class="spacer"></span>
+        <button class="button button-sm outline" type="button" data-close="entry-dialog">取消</button>
+        <button id="save" class="button button-sm primary" type="submit">保存服务</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="confirm-dialog" aria-labelledby="confirm-title" aria-describedby="confirm-text">
+    <div class="dialog-head"><h2 id="confirm-title" class="heading-5"></h2></div>
+    <p id="confirm-text" class="body-6"></p>
+    <p id="confirm-error" class="feedback body-6" role="alert" hidden></p>
+    <div class="dialog-actions">
+      <span class="spacer"></span>
+      <button class="button button-sm outline" type="button" data-close="confirm-dialog" autofocus>取消</button>
+      <button id="confirm" class="button button-sm danger" type="button">确认</button>
+    </div>
+  </dialog>
+</body>
+</html>
